@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gebedstijden Kortrijk</title>
+<meta name="description" content="Dagelijkse gebedstijden per stad in België en omgeving, met het volgende gebed en een overzicht per maand.">
+<style>
+:root{color-scheme:dark;--bg:#0b1a18;--ink:#e6f0ec;--zacht:#9db5af;--lijn:#21403b;--vlak:#12302c;--vrij:#6fd0bb;--nu:#eeb84f;--diep:#0a3733;--titel:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.rand{padding-inline:max(16px,calc((100vw - 1120px)/2))}
+h1,h2{font-family:var(--titel);font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(36px,5vw,52px)}
+h2{font-size:clamp(26px,3vw,34px)}
+a{color:inherit}
+header{position:relative;background:linear-gradient(#061f1c 0,#0d4039 48%,#2a6b5c 80%,#b98d4e 100%);color:#fff;overflow:hidden}
+nav{position:relative;z-index:5;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;padding-block:14px}
+nav b{display:flex;align-items:center;gap:9px;margin-inline-end:auto;font:600 20px var(--titel)}
+nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+nav a:hover{text-decoration:underline;text-underline-offset:6px}
+.menu{position:relative}
+.menu>button{display:flex;align-items:center;gap:9px;width:100%;background:#fff;color:#12302c;border-color:#fff;text-align:start}
+.nu-gekozen{flex:1}
+.lijst{position:absolute;z-index:9;inset-inline-start:0;top:50px;min-width:100%;width:max-content;max-width:calc(100vw - 48px);max-height:330px;overflow-y:auto;overscroll-behavior:contain;padding:6px;background:#fff;color:#12302c;border-radius:8px;box-shadow:0 10px 30px #0008;color-scheme:light}
+#taalkeuze .lijst{inset-inline:auto 0;min-width:170px}
+.lijst button{display:block;width:100%;min-height:40px;border:0;text-align:start}
+.lijst p{margin:8px 0 2px;padding:0 16px;font-size:14px;font-weight:600;color:#4d6662}
+.lijst [aria-current]{background:#0f5148;color:#fff;font-weight:600}
+.lijst button:hover,.menu>button:hover{background:#eeb84f;color:#2b1d00}
+[dir=rtl] :is(h1,h2,#volgende b){line-height:1.4}
+#held{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:end}
+#tekst{align-self:center;padding-block:24px 130px}
+#datum{margin:12px 0 0;color:#d5e8e2}
+#volgende{margin:30px 0 0;display:grid;gap:2px;min-height:118px;align-content:start}
+#volgende b{font:600 clamp(42px,5.4vw,62px)/1.1 var(--titel);color:#ffd27a;font-variant-numeric:lining-nums tabular-nums}
+#moskee{display:block;width:100%;height:auto;margin-bottom:62px}
+#stad-ver{position:absolute;left:0;bottom:0;width:100%;height:150px}
+#paneel{position:relative;z-index:3;margin-top:-78px}
+#kaart{background:var(--vlak);border-radius:10px;box-shadow:0 14px 40px #0006}
+#vandaag{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+#vandaag li{display:grid;justify-items:center;text-align:center;padding:22px 6px 18px;border-inline-end:1px solid var(--lijn)}
+#vandaag li:last-child{border-inline-end:0}
+#vandaag svg{width:38px;height:38px;color:#6fd0bb}
+.naam{font-weight:600;font-size:17px;margin-top:6px}
+#vandaag time{font:600 clamp(25px,3vw,34px)/1.25 var(--titel);font-variant-numeric:lining-nums tabular-nums}
+.uitleg{font-size:13px;color:var(--zacht)}
+#vandaag li:first-child{border-start-start-radius:10px}#vandaag li:last-child{border-start-end-radius:10px}#keuze{border-radius:0 0 10px 10px}#melding{border-radius:10px 10px 0 0}
+#vandaag .volgt{background:var(--nu);color:#2b1d00}
+#vandaag .volgt svg,#vandaag .volgt .uitleg{color:#4a3300}
+#keuze{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;background:#0f5148;color:#fff;padding:14px 20px}
+.veld{display:flex;align-items:center;gap:10px}
+button{font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:6px;min-height:44px;min-width:44px;padding:0 16px;cursor:pointer}
+@media(min-width:960px){#locatie{margin-inline-start:auto}}
+button:hover{background:#eeb84f;border-color:#eeb84f;color:#2b1d00}
+:focus-visible{outline:3px solid #eeb84f;outline-offset:2px}
+#melding{margin:0;background:#fff0cd;color:#3f2f00;padding:12px 20px}
+#melding button{margin-inline-start:10px}
+main{padding-block:clamp(40px,6vw,76px)}
+.kop{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.knoppen{display:flex;gap:8px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 4px;text-align:center;border-bottom:1px solid var(--lijn)}
+tr>:first-child{text-align:start;padding-inline-start:14px}
+tbody th{font-weight:500;white-space:nowrap}
+thead th{background:#0f5148;color:#fff;font-weight:600;border:0;padding-block:12px}
+.vrijdag th,.vrijdag td{font-weight:650;color:var(--vrij)}
+tr.nu{background:var(--nu)}tr.nu th,tr.nu td{font-weight:700;color:#2b1d00}
+footer{position:relative;background:var(--diep);color:#d5e8e2;padding-block:44px}
+footer>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.13}
+footer div{position:relative;max-width:70ch}
+footer h2{color:#fff;font-size:26px}footer p{margin:10px 0 0}
+#dagweergave{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow-y:auto;color:#fff;background:radial-gradient(circle at 25% 40%,#14564b,#071f1c 75%)}
+#dagweergave::backdrop{background:#071f1c}
+body:has(#dagweergave[open]){overflow:hidden}
+#dagweergave .rand{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px);align-items:center;padding-block:76px 32px}
+#dagweergave h2{font-size:clamp(34px,4.4vw,48px)}
+#dag-datum{margin:10px 0 0;color:#d5e8e2;font-size:18px}
+#dag-volgende{margin:30px 0 0;display:grid;gap:2px;font-size:18px}
+#dag-volgende b{font:600 clamp(44px,6vw,72px)/1.1 var(--titel);color:#ffd27a;font-variant-numeric:lining-nums tabular-nums}
+#dag-sluit{position:fixed;z-index:2;top:14px;inset-inline-end:16px;display:grid;place-items:center;width:48px;padding:0;background:#0f5148}
+#dag-lijst{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#dag-lijst li{display:flex;align-items:center;gap:18px;padding:clamp(9px,1.7vh,16px) 22px;border-radius:10px;background:#ffffff14}
+#dag-lijst svg{flex:none;width:38px;height:38px;color:#7fd8c4}
+#dag-lijst div{flex:1;display:grid}
+#dag-lijst .naam{font-size:21px;margin:0;line-height:1.25}
+#dag-lijst .uitleg{color:#b9d0ca}
+#dag-lijst time{font:600 clamp(30px,3.6vw,42px)/1.1 var(--titel);font-variant-numeric:lining-nums tabular-nums}
+#dag-lijst .voorbij{background:#ffffff08}#dag-lijst .voorbij :is(.naam,time,svg){color:#9db5af}
+#dag-lijst .volgt{background:var(--nu);color:#2b1d00;box-shadow:0 8px 30px #eeb84f55}
+#dag-lijst .volgt :is(svg,.uitleg){color:#4a3300}
+[dir=rtl] #dag-volgende b{line-height:1.4}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ nav a:not([href="#dag"]),#merk{display:none}
+ #dagweergave .rand{grid-template-columns:minmax(0,1fr);align-content:center;gap:16px;padding-block:20px 16px}
+ #dagweergave h2{font-size:30px}#dag-titel{padding-inline-end:56px}#dag-datum{font-size:15px;margin-top:6px}#dag-volgende{margin-top:12px;font-size:16px}#dag-lijst{gap:6px}#dag-lijst li{padding:9px 14px;gap:12px}#dag-lijst time{font-size:30px}#dag-lijst .naam{font-size:19px}
+ #held{grid-template-columns:minmax(0,1fr);gap:0}
+ #tekst{padding-block:14px 0}#volgende{margin-top:18px}
+ #moskee{width:min(100%,400px);margin:0 auto 64px}
+ #paneel{margin-top:-64px}
+ #vandaag{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #vandaag li{padding:14px 4px 12px}#vandaag li:last-child{border-radius:0}#vandaag li:nth-child(3){border-start-end-radius:10px}
+ #vandaag li:nth-child(3){border-inline-end:0}#vandaag li:nth-child(-n+3){border-bottom:1px solid var(--lijn)}
+ #keuze{padding:14px}.veld{flex:1 1 100%;display:grid;gap:4px}#locatie{flex:1}
+ table{font-size:14px}th,td{padding:8px 1px}tr>:first-child{padding-inline-start:5px}thead th{font-size:12.5px}
+}
+@media(max-width:380px){table{font-size:13px}thead th{font-size:11.5px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{:root{color-scheme:light;--bg:#fff;--ink:#000;--lijn:#ccc;--vrij:#000;--nu:#eee}header,#paneel,.knoppen,footer{display:none}main{padding:0}th,td{padding:3px}}
+</style>
+</head>
+<body>
+<header>
+ <svg id="stad-ver" viewBox="0 0 1600 150" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 150V84C180 40 330 62 520 78S860 30 1080 58s340 10 520-16V150Z" fill="#235a4e"/>
+  <path d="M0 150V112C240 82 420 118 700 104S1240 84 1600 108V150Z" fill="#123c35"/>
+ </svg>
+ <nav class="rand">
+  <b><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M18 3A11 11 0 1 0 23 18 9 9 0 1 1 18 3Z" fill="#ffd27a"/></svg><span id="merk"></span></b>
+  <a href="#dag" data-t="navVandaag"></a><a href="#maandoverzicht" data-t="navMaand"></a><a href="#uitleg" data-t="navUitleg"></a>
+  <div id="taalkeuze" class="menu">
+   <button id="taal" aria-expanded="false">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="9"/><ellipse cx="11" cy="11" rx="4" ry="9"/><path d="M2 11H20"/></svg>
+    <span class="nu-gekozen"></span>
+    <svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg>
+   </button>
+   <div class="lijst" hidden></div>
+  </div>
+ </nav>
+ <div id="held" class="rand">
+  <div id="tekst">
+   <h1 id="titel">Gebedstijden Kortrijk</h1>
+   <p id="datum"></p>
+   <p id="volgende"></p>
+   <noscript><p>Zet JavaScript aan om de gebedstijden te zien.</p></noscript>
+  </div>
+  <svg id="moskee" viewBox="0 0 740 520" aria-hidden="true">
+   <defs>
+    <linearGradient id="koepel" x2="1"><stop stop-color="#3aa58d"/><stop offset="1" stop-color="#12594e"/></linearGradient>
+    <linearGradient id="licht" x2="0" y2="1"><stop stop-color="#b9671f"/><stop offset="1" stop-color="#ffd27a"/></linearGradient>
+    <pattern id="rooster" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M10 0 13 7 20 10 13 13 10 20 7 13 0 10 7 7ZM0 0 7 7M20 0 13 7M0 20 7 13M20 20 13 13" fill="none" stroke="#fff3d6" stroke-width="1.1"/></pattern>
+    <g id="raam"><path d="M0 92V36C0 16 15 13 20 0 25 13 40 16 40 36V92Z" fill="#b59f74"/><path d="M5 92V38C5 21 16 18 20 9 24 18 35 21 35 38V92Z" fill="url(#licht)"/></g>
+    <g id="minaret">
+     <path d="M27 0V30" stroke="#eeb84f" stroke-width="4"/><circle cx="27" cy="14" r="5" fill="#eeb84f"/>
+     <path d="M12 72C6 50 22 44 27 24 32 44 48 50 42 72Z" fill="url(#koepel)"/>
+     <path d="M14 72H40V118H14Z" fill="#f6edd9"/><path d="M30 72H40V118H30Z" fill="#cdbb93"/><path d="M22 112V92C22 84 26 84 27 79 28 84 32 84 32 92V112Z" fill="#b9671f"/>
+     <path d="M2 116H52L46 132H8Z" fill="#e4d5b2"/>
+     <path d="M10 132H44V470H10Z" fill="#f6edd9"/><path d="M32 132H44V470H32Z" fill="#cdbb93"/>
+     <path d="M2 246H52L46 262H8Z" fill="#e4d5b2"/><path d="M10 262H44V268H10ZM10 132H44V138H10Z" fill="#a8946a"/>
+     <path d="M21 196V170C21 162 26 161 27 155 28 161 33 162 33 170V196ZM21 336V310C21 302 26 301 27 295 28 301 33 302 33 310V336Z" fill="#b9671f"/>
+    </g>
+    <g id="zijkoepel"><path d="M45 0V22" stroke="#eeb84f" stroke-width="3"/><path d="M4 100C-6 56 32 44 45 14 58 44 96 56 86 100Z" fill="url(#koepel)"/><path d="M2 100H88V118H2Z" fill="#e4d5b2"/></g>
+   </defs>
+   <path d="M108 66A44 44 0 1 0 150 118 36 36 0 1 1 108 66Z" fill="#ffe9bd" transform="translate(60 -34)"/>
+   <use href="#minaret" x="62" y="50"/><use href="#minaret" x="624" y="50"/>
+   <use href="#zijkoepel" x="180" y="190"/><use href="#zijkoepel" x="470" y="190"/>
+   <path d="M150 306H590V520H150Z" fill="#f6edd9"/><path d="M470 306H590V520H470Z" fill="#decda6"/><path d="M142 294H598V310H142Z" fill="#fff8e8"/><path d="M150 310H590V317H150Z" fill="#b59f74"/>
+   <path d="M370 22V62" stroke="#eeb84f" stroke-width="4"/><circle cx="370" cy="44" r="6" fill="#eeb84f"/><path d="M376 12A11 11 0 1 0 381 28 9 9 0 1 1 376 12Z" fill="#eeb84f"/>
+   <path d="M276 226C250 136 342 112 370 52 398 112 490 136 464 226Z" fill="url(#koepel)"/><path d="M302 206C290 152 338 132 358 98 344 140 318 158 322 206Z" fill="#7fd0bb" opacity=".55"/>
+   <path d="M274 224H466V256H274Z" fill="#f6edd9"/><path d="M410 224H466V256H410Z" fill="#cdbb93"/>
+   <path d="M290 248v-10a6 6 0 0 1 12 0v10zm30 0v-10a6 6 0 0 1 12 0v10zm32 0v-10a6 6 0 0 1 12 0v10zm32 0v-10a6 6 0 0 1 12 0v10zm32 0v-10a6 6 0 0 1 12 0v10zm30 0v-10a6 6 0 0 1 12 0v10z" fill="#b9671f"/>
+   <path d="M276 256H464V520H276Z" fill="#fff8e8"/><path d="M464 256 480 270V520H464Z" fill="#b59f74"/>
+   <path d="M290 270H450V520H290Z" fill="#12594e"/><path d="M290 270H450V520H290Z" fill="url(#rooster)" opacity=".5"/>
+   <path d="M302 520V392C302 338 354 328 370 284 386 328 438 338 438 392V520Z" fill="#fff8e8"/><path d="M312 520V394C312 348 356 338 370 304 384 338 428 348 428 394V520Z" fill="url(#licht)"/>
+   <path d="M312 412V394C312 348 356 338 370 304 384 338 428 348 428 394V412Z" fill="url(#rooster)"/><path d="M312 410H428M370 410V520" stroke="#8a4a12" stroke-width="4"/>
+   <use href="#raam" x="168" y="352"/><use href="#raam" x="222" y="352"/><use href="#raam" x="489" y="352"/><use href="#raam" x="541" y="352"/>
+   <path d="M40 470H276V520H40ZM480 470H710V520H480Z" fill="#e4d5b2"/><path d="M36 462H276V472H36ZM480 462H714V472H480Z" fill="#fff8e8"/>
+   <path d="M18 520C-4 470 10 400 24 366 38 400 52 470 30 520ZM722 520C700 470 708 410 722 380 736 410 750 470 734 520Z" fill="#0d443c"/>
+  </svg>
+ </div>
+</header>
+
+<section id="paneel" class="rand">
+ <div id="kaart">
+  <p id="melding" role="status" hidden></p>
+  <ol id="vandaag"></ol>
+  <div id="keuze">
+   <div class="veld"><span id="label-stad" data-t="regio"></span>
+    <div class="menu"><button id="stad" aria-expanded="false" aria-labelledby="label-stad stad"><span class="nu-gekozen"></span><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button><div class="lijst" hidden></div></div>
+   </div>
+   <div class="veld"><span id="label-methode" data-t="methode"></span>
+    <div class="menu"><button id="methode" aria-expanded="false" aria-labelledby="label-methode methode"><span class="nu-gekozen"></span><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button><div class="lijst" hidden></div></div>
+   </div>
+   <button id="locatie" data-t="locatie">Gebruik mijn locatie</button>
+  </div>
+ </div>
+</section>
+
+<main class="rand" id="maandoverzicht">
+ <div class="kop">
+  <h2 id="maandnaam"></h2>
+  <div class="knoppen">
+   <button id="vorige" aria-label="Vorige maand">←</button>
+   <button id="dezemaand" data-t="dezeMaand">Deze maand</button>
+   <button id="volgendemaand" aria-label="Volgende maand">→</button>
+  </div>
+ </div>
+ <table>
+  <thead><tr id="kop"></tr></thead>
+  <tbody id="maand"></tbody>
+ </table>
+</main>
+
+<dialog id="dagweergave" aria-labelledby="dag-titel">
+ <button id="dag-sluit"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 3 17 17M17 3 3 17"/></svg></button>
+ <div class="rand">
+  <div><h2 id="dag-titel"></h2><p id="dag-datum"></p><p id="dag-volgende"></p></div>
+  <ol id="dag-lijst"></ol>
+ </div>
+</dialog>
+
+<footer class="rand" id="uitleg">
+ <svg aria-hidden="true"><rect width="100%" height="100%" fill="url(#rooster)"/></svg>
+ <div>
+  <h2 data-t="uitlegTitel"></h2>
+  <p id="voet"></p>
+ </div>
+</footer>
+
+<script src="instellingen.js"></script>
+<script src="talen.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const SOORTEN = ["fajr", "shuruq", "dhuhr", "asr", "maghrib", "isha"];
+// Stand van de zon (of maan) bij elk gebed
+const zonIcoon = (x, y) => `<path d="M3 30H35" /><circle cx="${x}" cy="${y}" r="5" fill="currentColor"/><path d="M5 26C9 2 29 2 33 26" stroke-dasharray="1 5"/>`;
+const halveZon = pijl => `<path d="M3 28H35M11 28a8 8 0 0 1 16 0M7 18l2 2M31 18l-2 2"/><path d="${pijl}"/>`;
+const ICOON = {
+  fajr: '<path d="M3 31H35M9 25H29"/><path d="M22 4a8 8 0 1 0 5 12 7 7 0 0 1-5-12Z" fill="currentColor"/>',
+  shuruq: halveZon("M19 15V5M15 9l4-4 4 4"), dhuhr: zonIcoon(19, 8), asr: zonIcoon(29, 15),
+  maghrib: halveZon("M19 5V15M15 11l4 4 4-4"), isha: '<path d="M21 5a14 14 0 1 0 12 19A12 12 0 0 1 21 5Z" fill="currentColor"/><path d="M30 7v6M27 10h6"/>'
+};
+const COORD = Object.assign({}, ...Object.values(STEDEN));
+const vul = (zin, w) => zin.replace(/\{(\w)\}/g, (_, k) => w[k]);
+const plus = (d, n) => new Date(d.getTime() + n * 86400000);
+const maandVan = d => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
+
+/* ---------- Keuze van de bezoeker ---------- */
+const lees = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const bewaar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let keuze = { ...STANDAARD, ...lees("keuze") };
+if (!METHODES[keuze.methode]) keuze.methode = STANDAARD.methode;
+if (!COORD[keuze.stad] && !(keuze.stad === "mijn" && Array.isArray(keuze.plek))) keuze.stad = STANDAARD.stad;
+
+function coordinaten() {
+  if (keuze.stad === "mijn") return keuze.plek;
+  // Moskee Atakwa in Kortrijk volgt de kalender van Rijsel, dus ook de coördinaten van Rijsel
+  if (keuze.stad === "Kortrijk" && keuze.methode === "rijsel") return COORD["Rijsel"];
+  return COORD[keuze.stad];
+}
+
+/* ---------- Taal ---------- */
+let taal = TALEN[lees("taal")] ? lees("taal") : "nl", T = TALEN[taal];
+const fmt = (d, o) => new Intl.DateTimeFormat(T.locale, { timeZone: "UTC", ...o }).format(d);
+const langeDatum = d => T.dagen ? `${T.dagen[d.getUTCDay()]}, ${d.getUTCDate()} ${T.maanden[d.getUTCMonth()]} ${d.getUTCFullYear()}` : fmt(d, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const maandJaar = d => T.maanden ? `${T.maanden[d.getUTCMonth()]} ${d.getUTCFullYear()}` : fmt(d, { month: "long", year: "numeric" });
+const korteDag = d => T.dagenKort ? T.dagenKort[d.getUTCDay()] : fmt(d, { weekday: "short" });
+const stadNaam = s => (T.steden ?? TALEN[T.stedenVan]?.steden)?.[s] ?? s;
+// De hoeken tussen haakjes komen uit instellingen.js
+const methodeNaam = k => T.methoden?.[k] ? `${T.methoden[k]} ${METHODES[k].naam.match(/\(.*\)/)?.[0] ?? ""}` : METHODES[k].naam;
+
+// Vult een eigen keuzemenu: groepen is { kopje: { waarde: tekst } }
+function vulMenu(id, groepen, gekozen) {
+  const opties = Object.assign({}, ...Object.values(groepen));
+  $(id).querySelector(".nu-gekozen").textContent = opties[gekozen];
+  $(id).nextElementSibling.innerHTML = Object.entries(groepen).map(([kop, o]) => (kop && `<p>${kop}</p>`) + Object.entries(o).map(([k, naam]) =>
+    `<button data-w="${k}"${id === "taal" ? ` lang="${k}" dir="${TALEN[k].rtl ? "rtl" : "ltr"}"` : ""}${k === gekozen ? ' aria-current="true"' : ""}>${naam}</button>`).join("")).join("");
+}
+
+function vertaal() {
+  T = TALEN[taal];
+  document.documentElement.lang = taal;
+  document.documentElement.dir = T.rtl ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[e.dataset.t]);
+  $("dag-sluit").setAttribute("aria-label", T.sluiten);
+  $("merk").textContent = vul(T.titel, { s: "" }).replace(/[:\s]+$| in\s*$/, "").trim().replace(/^./, c => c.toLocaleUpperCase(T.locale));
+  vulMenu("taal", { "": Object.fromEntries(Object.entries(TALEN).map(([k, x]) => [k, x.naam])) }, taal);
+  $("taal").setAttribute("aria-label", `${T.taal}: ${T.naam}`);
+  $("vorige").textContent = T.rtl ? "→" : "←"; $("vorige").setAttribute("aria-label", T.vorige);
+  $("volgendemaand").textContent = T.rtl ? "←" : "→"; $("volgendemaand").setAttribute("aria-label", T.volgende);
+  $("kop").innerHTML = [T.dag, ...T.kop].map(x => `<th scope="col">${x}</th>`).join("");
+  $("voet").innerHTML = vul(T.voet, { a: '<a href="https://aladhan.com/prayer-times-api">Aladhan</a>' });
+}
+
+/* ---------- Tijden ophalen ---------- */
+const geheugen = new Map();
+
+function haalMaand(d) {
+  const [latitude, longitude] = coordinaten();
+  const q = new URLSearchParams({ latitude, longitude, ...METHODES[keuze.methode].api, iso8601: true });
+  const url = `https://api.aladhan.com/v1/calendar/${d.getUTCFullYear()}/${d.getUTCMonth() + 1}?${q}`;
+  if (!geheugen.has(url)) {
+    const p = laad(url);
+    geheugen.set(url, p);
+    p.catch(() => setTimeout(() => geheugen.get(url) === p && geheugen.delete(url), 30000)); // later opnieuw proberen
+  }
+  return geheugen.get(url);
+}
+
+async function laad(url) {
+  const sleutel = "tijden:" + url, oud = lees(sleutel);
+  if (oud && Date.now() - oud.op < 7 * 86400000) return uitpakken(oud);
+  try {
+    const antwoord = await fetch(url, { signal: AbortSignal.timeout(12000) });
+    if (!antwoord.ok) throw new Error("API gaf " + antwoord.status);
+    const { data } = await antwoord.json();
+    const nieuw = { op: Date.now(), tz: data[0].meta.timezone, dagen: data.map(({ timings: t }) => [t.Fajr, t.Sunrise, t.Dhuhr, t.Asr, t.Maghrib, t.Isha]) };
+    const uit = uitpakken(nieuw);
+    // Hoogstens 24 maanden bewaren
+    try {
+      const oude = Object.keys(localStorage).filter(k => k.startsWith("tijden:")).sort((a, b) => (lees(a)?.op ?? 0) - (lees(b)?.op ?? 0));
+      oude.slice(0, Math.max(0, oude.length - 23)).forEach(k => localStorage.removeItem(k));
+    } catch {}
+    bewaar(sleutel, nieuw);
+    return uit;
+  } catch (e) {
+    if (oud) return uitpakken(oud); // geen verbinding: eerder opgehaalde tijden blijven geldig
+    throw e;
+  }
+}
+
+function uitpakken({ tz, dagen }) {
+  return { tz, dagen: dagen.map(rij => {
+    const [fajr, shuruq, dhuhr, asr, maghrib, isha] = rij.map(x => new Date(x));
+    if ([fajr, shuruq, dhuhr, asr, maghrib, isha].some(x => isNaN(x))) throw new Error("Ongeldige tijd");
+    // De API zet isha na middernacht op de verkeerde dag
+    return { fajr, shuruq, dhuhr, asr, maghrib, isha: isha < maghrib ? plus(isha, 1) : isha };
+  }) };
+}
+const tijdenVan = async d => (await haalMaand(d)).dagen[d.getUTCDate() - 1];
+
+/* ---------- Weergave ---------- */
+let tz = Intl.DateTimeFormat().resolvedOptions().timeZone, getoond = null, vorigeDag = null, beurt = 0, maandbeurt = 0;
+const uur = d => new Intl.DateTimeFormat("nl-BE", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
+
+// De kalenderdag in de gekozen regio, als UTC-middernacht
+function dagVan(nu) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en", { timeZone: tz, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(nu).map(x => [x.type, +x.value]));
+  return new Date(Date.UTC(p.year, p.month - 1, p.day));
+}
+function hijri(d) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { timeZone: "UTC", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(d).map(x => [x.type, parseInt(x.value)]));
+  return `${p.day} ${T.hijri[p.month - 1]} ${p.year}`;
+}
+function tekenBogen(t, actief) {
+  $("vandaag").innerHTML = SOORTEN.map((k, i) => `<li${k === actief ? ' class="volgt" aria-current="true"' : ""}>
+    <svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${ICOON[k]}</svg>
+    <span class="naam">${T.gebeden[i]}</span><time>${t ? uur(t[k]) : "–"}</time><span class="uitleg">${T.uitleg[i]}</span></li>`).join("");
+}
+// Het grote scherm van vandaag: blijft op het huidige gebed staan tot het volgende begint.
+// nu = { soort, tijd, nacht, volgend }; nacht = na middernacht, dus nog isha van gisteren
+function tekenDag(t, nu) {
+  const stand = nu ? SOORTEN.indexOf(nu.soort) : -1;
+  $("dag-titel").textContent = $("titel").textContent;
+  $("dag-datum").textContent = $("datum").textContent;
+  $("dag-volgende").innerHTML = nu
+    ? `<span>${T.nu}</span><b>${T.gebeden[stand]} <bdi>${uur(nu.tijd)}</bdi></b><span>${nu.volgend}</span>`
+    : $("volgende").innerHTML;
+  $("dag-lijst").innerHTML = SOORTEN.map((k, i) => `<li${i === stand ? ' class="volgt" aria-current="true"' : i < stand && !nu.nacht ? ' class="voorbij"' : ""}>
+    <svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${ICOON[k]}</svg>
+    <div><span class="naam">${T.gebeden[i]}</span><span class="uitleg">${T.uitleg[i]}</span></div><time>${t ? uur(t[k]) : "–"}</time></li>`).join("");
+}
+function meld(tekst, opnieuw) {
+  $("melding").hidden = !tekst;
+  $("melding").textContent = tekst || "";
+  if (opnieuw) {
+    const b = document.createElement("button");
+    b.textContent = T.opnieuw;
+    b.onclick = () => { geheugen.clear(); start(); };
+    $("melding").append(b);
+  }
+}
+
+async function toonVandaag(nu = new Date()) {
+  const mijn = ++beurt;
+  try {
+    const zone = (await haalMaand(dagVan(nu))).tz;
+    if (mijn !== beurt) return;
+    tz = zone;
+    let dag = dagVan(nu);
+    // In de zomer valt isha soms na middernacht: dan loopt de vorige dag nog door
+    const gisteren = await tijdenVan(plus(dag, -1));
+    if (nu < gisteren.isha) dag = plus(dag, -1);
+    const [t, straks] = await Promise.all([tijdenVan(dag), tijdenVan(plus(dag, 1))]);
+    if (mijn !== beurt) return;
+    const wie = Object.keys(t).find(k => k !== "shuruq" && t[k] > nu);
+    const wanneer = wie ? t[wie] : straks.fajr;
+    const min = Math.ceil((wanneer - nu) / 60000), u = Math.floor(min / 60);
+    $("datum").textContent = `${langeDatum(dag)}${T.rtl ? "،" : ","} ${hijri(dag)}`;
+    $("volgende").innerHTML = `<span>${wie ? T.volgend : T.volgendMorgen}</span><b>${T.gebeden[SOORTEN.indexOf(wie || "fajr")]} <bdi>${uur(wanneer)}</bdi></b><span>${vul(T.over, { d: `${u ? `${u} ${T.u} ` : ""}${min % 60} ${T.min}` })}</span>`;
+    tekenBogen(t, wie);
+    const bezig = SOORTEN.findLast(k => t[k] <= nu);
+    tekenDag(t, {
+      soort: bezig || "isha", nacht: !bezig, tijd: bezig ? t[bezig] : gisteren.isha,
+      volgend: `${wie ? T.volgend : T.volgendMorgen}: <strong>${T.gebeden[SOORTEN.indexOf(wie || "fajr")]} <bdi>${uur(wanneer)}</bdi></strong><br>${vul(T.over, { d: `${u ? `${u} ${T.u} ` : ""}${min % 60} ${T.min}` })}`
+    });
+    if ($("melding").dataset.soort === "fout") { $("melding").dataset.soort = ""; meld(""); }
+    if (+dag !== vorigeDag) {
+      // Nieuwe dag: schuif de maandtabel mee, tenzij de bezoeker een andere maand bekijkt
+      if (!getoond || (vorigeDag !== null && +getoond === +maandVan(new Date(vorigeDag)))) getoond = maandVan(dag);
+      vorigeDag = +dag;
+      toonMaand();
+    }
+  } catch (e) {
+    if (mijn !== beurt) return;
+    console.error(e);
+    $("melding").dataset.soort = "fout";
+    $("volgende").textContent = "";
+    tekenBogen(null); tekenDag(null);
+    meld(T.fout, true);
+  }
+}
+
+async function toonMaand() {
+  const mijn = ++maandbeurt, maand = getoond;
+  $("maandnaam").textContent = maandJaar(maand).replace(/^./, c => c.toLocaleUpperCase(T.locale));
+  try {
+    const { dagen } = await haalMaand(maand);
+    if (mijn !== maandbeurt) return;
+    $("maand").innerHTML = dagen.map((t, i) => {
+      const d = plus(maand, i), nu = +d === vorigeDag, klas = [d.getUTCDay() === 5 && "vrijdag", nu && "nu"].filter(Boolean).join(" ");
+      return `<tr class="${klas}"${nu ? ' aria-current="date"' : ""}><th scope="row">${korteDag(d)} ${i + 1}</th>${Object.values(t).map(x => `<td>${uur(x)}</td>`).join("")}</tr>`;
+    }).join("");
+  } catch (e) {
+    if (mijn === maandbeurt) $("maand").innerHTML = `<tr><td colspan="7">${T.maandFout}</td></tr>`;
+  }
+}
+
+// Alles opnieuw tonen na een andere regio of methode
+function start() {
+  const eigen = keuze.stad === "mijn", titel = eigen ? T.titelPlek : vul(T.titel, { s: stadNaam(keuze.stad) });
+  $("titel").textContent = document.title = titel;
+  const steden = keuze.plek ? { "": { mijn: T.mijn } } : {};
+  for (const [land, s] of Object.entries(STEDEN))
+    steden[T.landen?.[land] ?? land] = Object.fromEntries(Object.keys(s).map(n => [n, stadNaam(n)]).sort((a, b) => a[1].localeCompare(b[1], T.locale)));
+  vulMenu("stad", steden, keuze.stad);
+  vulMenu("methode", { "": Object.fromEntries(Object.keys(METHODES).map(k => [k, methodeNaam(k)])) }, keuze.methode);
+  vorigeDag = null;
+  maandbeurt++;
+  $("maand").innerHTML = ""; $("volgende").textContent = T.laden;
+  tekenBogen(null); tekenDag(null);
+  $("melding").dataset.soort = ""; meld("");
+  toonVandaag();
+}
+function kies(nieuw) { keuze = { ...keuze, ...nieuw }; bewaar("keuze", keuze); start(); }
+function blader(n) { if (getoond) { getoond = new Date(Date.UTC(getoond.getUTCFullYear(), getoond.getUTCMonth() + n, 1)); toonMaand(); } }
+
+// Eigen keuzemenu's: een gewone <select> bleef in sommige browservensters niet open
+const BIJ_KEUZE = {
+  taal: w => { taal = w; bewaar("taal", w); vertaal(); start(); },
+  stad: w => kies({ stad: w }),
+  methode: w => kies({ methode: w })
+};
+function sluitMenus(behalve) {
+  document.querySelectorAll(".menu > button").forEach(b => { if (b !== behalve) { b.setAttribute("aria-expanded", false); b.nextElementSibling.hidden = true; } });
+}
+for (const id of Object.keys(BIJ_KEUZE)) {
+  const knop = $(id), lijst = knop.nextElementSibling;
+  knop.onclick = () => {
+    sluitMenus(knop);
+    lijst.hidden = !lijst.hidden;
+    knop.setAttribute("aria-expanded", !lijst.hidden);
+    const nu = lijst.querySelector("[aria-current]");
+    if (lijst.hidden) return;
+    // Binnen het scherm houden, en anders de pagina een stukje meeschuiven
+    lijst.style.maxHeight = Math.max(220, Math.min(330, innerHeight - knop.getBoundingClientRect().bottom - 18)) + "px";
+    if (nu) lijst.scrollTop = nu.offsetTop - 100;
+    lijst.scrollIntoView({ block: "nearest" });
+  };
+  lijst.onclick = e => {
+    const w = e.target.closest("[data-w]")?.dataset.w;
+    if (w) { sluitMenus(); BIJ_KEUZE[id](w); knop.focus(); }
+  };
+}
+document.addEventListener("pointerdown", e => { if (!e.target.closest(".menu")) sluitMenus(); });
+document.addEventListener("keydown", e => {
+  const open = document.querySelector('.menu > button[aria-expanded="true"]');
+  if (!open) return;
+  if (e.key === "Escape") { sluitMenus(); open.focus(); }
+  const stap = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  if (stap) {
+    e.preventDefault();
+    const o = [...open.nextElementSibling.querySelectorAll("button")], i = o.indexOf(document.activeElement);
+    const nu = i < 0 ? Math.max(0, o.findIndex(b => b.hasAttribute("aria-current"))) : Math.min(o.length - 1, Math.max(0, i + stap));
+    o[nu].focus();
+  }
+});
+$("locatie").onclick = () => {
+  const mis = () => { $("melding").dataset.soort = "locatie"; meld(T.geenPlek); };
+  if (!navigator.geolocation) return mis();
+  navigator.geolocation.getCurrentPosition(
+    ({ coords: c }) => kies({ stad: "mijn", plek: [+c.latitude.toFixed(2), +c.longitude.toFixed(2)] }), mis, { timeout: 10000, maximumAge: 600000 });
+};
+$("vorige").onclick = () => blader(-1);
+$("volgendemaand").onclick = () => blader(1);
+$("dezemaand").onclick = () => { if (vorigeDag !== null) { getoond = maandVan(new Date(vorigeDag)); toonMaand(); } };
+// "Vandaag" opent een eigen scherm op #dag, zodat de terugknop het weer sluit
+let viaKlik = false;
+function toonDag() {
+  const open = location.hash === "#dag", d = $("dagweergave");
+  if (open && !d.open) d.showModal();
+  if (!open && d.open) d.close();
+}
+function sluitDag() {
+  if (viaKlik) { viaKlik = false; history.back(); }
+  else { history.replaceState(null, "", location.pathname + location.search); toonDag(); }
+}
+document.querySelector('a[href="#dag"]').addEventListener("click", () => { viaKlik = true; });
+$("dag-sluit").onclick = sluitDag;
+$("dagweergave").addEventListener("cancel", e => { e.preventDefault(); sluitDag(); });
+addEventListener("hashchange", () => { if (location.hash !== "#dag") viaKlik = false; toonDag(); });
+
+vertaal();
+start();
+toonDag();
+setInterval(() => toonVandaag(), 10000);
+document.addEventListener("visibilitychange", () => document.hidden || toonVandaag());
+</script>
+</body>
+</html>
